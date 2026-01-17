@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>經典老藝人賓果 - 專業下載版</title>
+    <title>經典老藝人賓果 - 鍾孟修職能治療師設計版</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- PDF 產生核心庫 -->
@@ -14,69 +14,62 @@
         
         body {
             font-family: 'Noto Sans TC', sans-serif;
-            background-color: #f1f5f9;
+            background-color: #f8fafc;
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* 螢幕預覽樣式：模擬 A4 紙張 */
+        /* 預覽區域佈局 */
         #printArea {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 24px;
-            padding: 20px 10px;
+            gap: 30px;
+            padding: 20px;
+            width: 100%;
         }
 
+        /* 賓果卡基礎樣式 */
         .bingo-card {
             background: white;
-            width: 210mm;
-            min-height: 297mm;
+            width: 100%;
+            max-width: 210mm;
+            aspect-ratio: 210 / 297;
             padding: 15mm;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
             display: flex;
             flex-direction: column;
             box-sizing: border-box;
             position: relative;
-            transform-origin: top center;
+            background-color: #ffffff;
+            color: #1e293b;
         }
 
-        /* 手機端預覽縮放，避免卡片超出螢幕 */
-        @media (max-width: 768px) {
-            .bingo-card {
-                zoom: 0.4; /* 針對小螢幕進行視覺縮放 */
-                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            }
+        /* 下載專用的標準 A4 尺寸 */
+        .download-standard {
+            width: 794px !important;
+            height: 1123px !important;
+            padding: 45px !important;
+            position: fixed !important;
+            left: -9999px !important;
+            top: 0 !important;
+            box-shadow: none !important;
         }
 
         /* 標記樣式 */
-        .marked { background-color: #fef3c7 !important; position: relative; }
+        .marked { background-color: #f1f5f9 !important; position: relative; }
         .marked::after {
             content: '✓';
             position: absolute;
-            font-size: 8rem;
-            color: rgba(239, 68, 68, 0.3);
+            font-size: clamp(3rem, 10vw, 8rem);
+            color: rgba(71, 85, 105, 0.2);
             pointer-events: none;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
+            z-index: 5;
         }
 
-        /* 列印模式設定 */
-        @media print {
-            @page { size: A4 portrait; margin: 0; }
-            .no-print { display: none !important; }
-            body { background: white !important; padding: 0 !important; margin: 0 !important; }
-            #printArea { padding: 0 !important; gap: 0 !important; display: block !important; }
-            .bingo-card {
-                width: 210mm;
-                height: 297mm;
-                box-shadow: none !important;
-                margin: 0 !important;
-                page-break-after: always;
-                zoom: 1 !important;
-            }
-        }
-
+        /* 賓果格線 */
         .bingo-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -84,6 +77,7 @@
             border: 6px solid #000;
             flex-grow: 1;
             width: 100%;
+            box-sizing: border-box;
         }
         .bingo-cell {
             border: 3px solid #000;
@@ -91,183 +85,195 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            font-size: 3rem;
+            font-size: clamp(1.5rem, 5vw, 3rem);
             font-weight: 900;
-            padding: 10px;
+            padding: 8px;
             background: white;
-            line-height: 1.2;
-            word-break: break-all;
+            line-height: 1.1;
+            box-sizing: border-box;
         }
 
+        /* 標籤按鈕 */
         .artist-tag-pill {
             display: inline-flex;
             align-items: center;
-            background-color: #e2e8f0;
-            padding: 6px 14px;
-            border-radius: 9999px;
+            background-color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 12px;
             margin: 4px;
-            border: 1px solid #cbd5e1;
-            font-size: 0.9rem;
+            border: 1px solid #e2e8f0;
+            font-size: 1.1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
 
-        @keyframes roll {
-            0% { transform: translateY(0); }
-            50% { transform: translateY(-5px); }
-            100% { transform: translateY(0); }
+        @media print {
+            @page { size: A4 portrait; margin: 0; }
+            .no-print { display: none !important; }
+            body { background: white !important; }
+            #printArea { padding: 0 !important; gap: 0 !important; display: block !important; }
+            .bingo-card {
+                max-width: none !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                box-shadow: none !important;
+                page-break-after: always;
+            }
         }
-        .animate-roll { animation: roll 0.15s infinite; }
 
         #loadingOverlay {
-            background: rgba(0,0,0,0.7);
-            backdrop-blur: 5px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-blur: 10px;
         }
     </style>
 </head>
-<body class="pb-10">
+<body class="pb-20">
 
-    <!-- 全局讀取遮罩 (下載PDF時顯示) -->
-    <div id="loadingOverlay" class="fixed inset-0 z-[100] flex flex-col items-center justify-center text-white hidden">
-        <div class="animate-spin rounded-full h-16 w-16 border-4 border-amber-500 border-t-transparent mb-4"></div>
-        <p class="text-2xl font-black italic">正在為長輩製作專屬 PDF...</p>
-        <p id="progressText" class="text-amber-400 mt-2 font-bold">進度：0%</p>
+    <div id="download-clone-box"></div>
+
+    <!-- 下載中遮罩 -->
+    <div id="loadingOverlay" class="fixed inset-0 z-[100] flex flex-col items-center justify-center text-white hidden p-6 text-center">
+        <div class="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-6"></div>
+        <p class="text-2xl font-black mb-2">正在製作專屬 PDF...</p>
+        <p id="progressText" class="text-slate-400 font-bold">正在確保排版精確不偏移</p>
     </div>
 
-    <!-- 設定與控制台 -->
+    <!-- 控制介面 -->
     <div class="no-print max-w-5xl mx-auto p-4 md:p-6 space-y-6">
-        <header class="text-center py-8 bg-white rounded-3xl shadow-xl mb-6 border-b-8 border-amber-500">
+        <header class="text-center py-10 bg-white rounded-3xl shadow-lg mb-6 border border-slate-100">
             <h1 class="text-3xl md:text-5xl font-black text-slate-800 tracking-tight">📽️ 經典藝人回憶賓果</h1>
-            <p class="text-slate-500 mt-3 font-bold">適合社區活動 ‧ 電腦列印與手機下載皆支援</p>
+            <p class="text-slate-500 mt-2 font-bold">回味黃金年代 ‧ 祝您幸運連線</p>
         </header>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- 1. 名單設定 -->
+            <!-- 1. 名單區 -->
             <div class="bg-white p-6 rounded-3xl shadow-lg border border-slate-200">
-                <h2 class="text-xl font-bold mb-4 flex items-center text-indigo-700">
-                    <span class="bg-indigo-100 w-8 h-8 rounded-full flex items-center justify-center mr-2 text-sm">1</span>
-                    藝人名單設定 (共 <span id="count" class="mx-1">0</span> 位)
-                </h2>
-                <div id="artistList" class="flex flex-wrap mb-4 max-h-48 overflow-y-auto border-2 border-slate-100 p-3 rounded-2xl bg-slate-50"></div>
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-black text-slate-700 flex items-center">
+                        <span class="bg-slate-100 w-10 h-10 rounded-full flex items-center justify-center mr-3 text-lg">1</span>
+                        藝人名單 (<span id="count">0</span>)
+                    </h2>
+                    <button onclick="toggleSound()" class="bg-slate-100 p-3 rounded-xl hover:bg-slate-200 transition">
+                        <span id="soundIcon" class="text-2xl">🔊</span>
+                    </button>
+                </div>
+                <div id="artistList" class="flex flex-wrap mb-6 max-h-64 overflow-y-auto border-2 border-slate-50 p-2 rounded-2xl bg-slate-50/50"></div>
                 <div class="flex gap-2">
-                    <input type="text" id="newArtist" placeholder="手動新增藝人..." class="flex-1 border-2 border-slate-200 p-3 rounded-xl focus:border-indigo-500 outline-none">
-                    <button onclick="addArtist()" class="bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-indigo-700 transition active:scale-95">新增</button>
+                    <input type="text" id="newArtist" placeholder="新增藝人姓名..." class="flex-1 border-2 border-slate-200 p-4 rounded-2xl focus:border-indigo-500 outline-none text-lg">
+                    <button onclick="addArtist()" class="bg-slate-800 text-white px-6 py-4 rounded-2xl font-black hover:bg-black shadow-lg active:scale-95 transition">新增</button>
                 </div>
             </div>
 
-            <!-- 2. 抽籤器 -->
-            <div class="bg-white p-6 rounded-3xl shadow-lg border border-amber-200">
-                <h2 class="text-xl font-bold mb-4 flex items-center text-amber-800">
-                    <span class="bg-amber-100 w-8 h-8 rounded-full flex items-center justify-center mr-2 text-sm">2</span>
+            <!-- 2. 抽籤區 -->
+            <div class="bg-white p-6 rounded-3xl shadow-lg border border-slate-200">
+                <h2 class="text-2xl font-black mb-6 flex items-center text-slate-700">
+                    <span class="bg-slate-100 w-10 h-10 rounded-full flex items-center justify-center mr-3 text-lg">2</span>
                     活動抽籤控制
                 </h2>
-                <div class="bg-slate-800 rounded-3xl p-6 text-center mb-4 border-b-4 border-amber-400 relative">
-                    <div id="drawDisplay" class="text-5xl md:text-6xl font-black text-amber-400 min-h-[70px] flex items-center justify-center tracking-tighter">準備開始</div>
-                    <button onclick="toggleSound()" class="absolute top-2 right-2 text-white/30 hover:text-white transition">
-                        <span id="soundIcon">🔊</span>
-                    </button>
+                <div class="bg-slate-900 rounded-[2rem] p-8 text-center mb-6 shadow-inner">
+                    <div id="drawDisplay" class="text-5xl md:text-7xl font-black text-white min-h-[80px] flex items-center justify-center tracking-tighter">準備開始</div>
                 </div>
-                <div class="flex gap-2 mb-4">
-                    <button id="drawBtn" onclick="startDraw()" class="flex-1 bg-amber-500 text-white py-4 rounded-2xl font-black text-xl hover:bg-amber-600 shadow-lg active:scale-95 transition disabled:opacity-50">隨機抽一位！</button>
-                    <button onclick="resetDraw()" class="px-4 py-4 bg-slate-100 rounded-2xl font-bold text-slate-400 hover:bg-slate-200 transition">重置</button>
+                <div class="flex gap-4">
+                    <button id="drawBtn" onclick="startDraw()" class="flex-1 bg-indigo-600 text-white py-5 rounded-[1.5rem] font-black text-2xl hover:bg-indigo-700 shadow-xl active:scale-95 transition">開始抽籤</button>
+                    <button onclick="resetDraw()" class="px-6 py-5 bg-slate-50 rounded-[1.5rem] font-bold text-slate-400 hover:text-slate-600 transition">重置</button>
                 </div>
-                <div id="historyList" class="flex flex-wrap gap-2 text-xs opacity-70"></div>
+                <div id="historyList" class="mt-4 flex flex-wrap gap-2 text-sm opacity-50"></div>
             </div>
         </div>
 
-        <!-- 3. 下載與產生 -->
-        <div class="bg-white p-6 rounded-3xl shadow-lg border-2 border-green-500">
-            <h2 class="text-xl font-bold mb-4 text-green-700 flex items-center">
-                <span class="bg-green-100 w-8 h-8 rounded-full flex items-center justify-center mr-2 text-sm">3</span>
-                生成並下載賓果卡 (A4)
+        <!-- 3. 下載區 -->
+        <div class="bg-white p-6 rounded-3xl shadow-xl border-2 border-indigo-100">
+            <h2 class="text-2xl font-black mb-6 text-slate-700 flex items-center">
+                <span class="bg-slate-100 w-10 h-10 rounded-full flex items-center justify-center mr-3 text-lg">3</span>
+                生成 A4 賓果卡
             </h2>
-            <div class="flex flex-col md:flex-row items-center gap-4">
-                <div class="flex items-center gap-3 w-full md:w-auto">
-                    <span class="font-bold text-slate-600">產生張數：</span>
-                    <input type="number" id="cardCount" value="5" min="1" max="50" class="border-2 border-slate-200 p-3 rounded-xl w-24 text-center font-black">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                <div class="md:col-span-1 flex items-center gap-4 bg-slate-50 p-4 rounded-2xl border-2 border-slate-100">
+                    <span class="font-black text-slate-600">張數：</span>
+                    <input type="number" id="cardCount" value="5" min="1" max="50" class="bg-white border-2 border-slate-200 p-2 rounded-xl w-full text-center font-black text-2xl">
                 </div>
-                <button onclick="generateCards()" class="w-full md:flex-1 bg-green-600 text-white py-4 rounded-2xl font-black text-lg hover:bg-green-700 transition active:scale-95 shadow-md">1. 生成預覽</button>
-                <div class="flex gap-2 w-full md:w-auto">
-                    <button onclick="window.print()" class="flex-1 bg-slate-900 text-white px-6 py-4 rounded-2xl font-black hover:opacity-80 transition flex items-center justify-center gap-2">
-                        <span>🖨️ 電腦列印</span>
+                <button onclick="generateCards()" class="md:col-span-1 bg-indigo-600 text-white py-5 rounded-2xl font-black text-xl hover:bg-indigo-700 transition shadow-lg active:scale-95">1. 生成預覽</button>
+                <div class="md:col-span-2 flex gap-3">
+                    <button onclick="window.print()" class="flex-1 bg-slate-800 text-white py-5 rounded-2xl font-black hover:bg-black transition flex items-center justify-center gap-2 shadow-md">
+                        <span>🖨️ 列印 / 電腦另存 PDF</span>
                     </button>
-                    <button onclick="downloadPDF()" class="flex-1 bg-blue-600 text-white px-6 py-4 rounded-2xl font-black hover:bg-blue-700 transition flex items-center justify-center gap-2 shadow-lg">
-                        <span>📥 手機下載 PDF</span>
+                    <button onclick="downloadPDF()" class="flex-1 bg-blue-600 text-white py-5 rounded-2xl font-black hover:bg-blue-700 transition flex items-center justify-center gap-2 shadow-xl active:scale-95">
+                        <span>📥 下載 PDF (手機推薦)</span>
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 預覽區 -->
+    <!-- 賓果卡預覽容器 -->
     <div id="printArea"></div>
 
-    <!-- 詳情彈窗 -->
+    <!-- 藝人詳情彈窗 -->
     <div id="artistModal" class="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/95 backdrop-blur-sm hidden p-4 overflow-y-auto">
-        <div class="bg-white rounded-[2rem] max-w-xl w-full overflow-hidden shadow-2xl modal-enter border-4 border-amber-400 my-auto">
-            <div id="modalHeader" class="h-32 bg-amber-500 flex flex-col items-center justify-center text-white relative">
-                <div id="modalIcon" class="text-4xl mb-1">🎤</div>
+        <div class="bg-white rounded-[2.5rem] max-w-xl w-full overflow-hidden shadow-2xl modal-enter my-auto border border-slate-200">
+            <div id="modalHeader" class="h-32 bg-slate-800 flex flex-col items-center justify-center text-white">
+                <div id="modalIcon" class="text-5xl mb-1">🎤</div>
                 <h2 id="modalTitle" class="text-4xl font-black text-white">藝人姓名</h2>
             </div>
-            <div class="p-6 md:p-8">
+            <div class="p-8">
                 <div id="modalContentFacts">
-                    <h3 class="text-amber-600 font-black text-xl mb-4 border-b-2 border-amber-100 pb-2">✨ 經典事蹟</h3>
-                    <ul id="modalFacts" class="space-y-4 text-slate-700 text-xl font-bold leading-relaxed mb-6"></ul>
+                    <h3 class="text-slate-800 font-black text-2xl mb-4 border-b-2 border-slate-100 pb-2">✨ 經典回憶</h3>
+                    <ul id="modalFacts" class="space-y-4 text-slate-600 text-2xl font-bold leading-tight mb-6"></ul>
                 </div>
                 <div id="modalContentPhoto" class="hidden">
-                    <h3 class="text-amber-600 font-black text-xl mb-4 border-b-2 border-amber-100 pb-2">📸 懷舊照片</h3>
-                    <div class="relative w-full rounded-2xl overflow-hidden bg-slate-100 border-2 border-slate-200">
+                    <h3 class="text-slate-800 font-black text-2xl mb-4 border-b-2 border-slate-100 pb-2">📸 經典影像</h3>
+                    <div class="relative w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
                         <img id="modalImg" src="" alt="照片" class="w-full h-auto object-contain max-h-[350px] mx-auto">
                         <div id="imgLoader" class="absolute inset-0 flex items-center justify-center bg-slate-50">
-                            <div class="animate-spin rounded-full h-8 w-8 border-4 border-amber-500 border-t-transparent"></div>
+                            <div class="animate-spin rounded-full h-10 w-10 border-4 border-indigo-500 border-t-transparent"></div>
                         </div>
                     </div>
                 </div>
-                <div class="mt-6 flex flex-col gap-3">
-                    <button id="viewPhotoBtn" onclick="togglePhotoView()" class="w-full bg-amber-500 text-white py-4 rounded-2xl font-black text-xl hover:bg-amber-600 shadow-md">📷 觀看經典珍貴照片</button>
-                    <button id="backToFactsBtn" onclick="togglePhotoView()" class="w-full bg-slate-200 text-slate-700 py-4 rounded-2xl font-black text-xl hidden">⬅️ 返回事蹟介紹</button>
-                    <button onclick="closeModal()" class="w-full bg-slate-900 text-white py-4 rounded-2xl font-black text-xl hover:bg-black mt-2">關閉</button>
+                <div class="mt-8 flex flex-col gap-4">
+                    <button id="viewPhotoBtn" onclick="togglePhotoView()" class="w-full bg-indigo-600 text-white py-5 rounded-2xl font-black text-2xl hover:bg-indigo-700 shadow-xl">📷 觀看經典照片</button>
+                    <button id="backToFactsBtn" onclick="togglePhotoView()" class="w-full bg-slate-200 text-slate-700 py-5 rounded-2xl font-black text-2xl hidden">⬅️ 返回介紹</button>
+                    <button onclick="closeModal()" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-black text-2xl hover:bg-black mt-2">關閉</button>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        // 資料庫 (已校對事蹟與照片)
         const artistDatabase = {
-            "鄧麗君": { facts: ["亞洲歌姬，首位將華語流行音樂推向全亞洲與日本的歌手", "經典名曲《月亮代表我的心》、《甜蜜蜜》傳唱至今", "擁『軍中情人』美譽，溫柔嗓音是時代的共同記憶"], icon: "🌸", img: "https://q4.itc.cn/images01/20240412/3cb656069a3e41a489f111ffbd2c57c2.jpeg" },
-            "鳳飛飛": { facts: ["帽子歌后，以親民的平民天后形象橫跨歌壇與主持界", "代表作《掌聲響起》成為無數人心中的勵志經典", "曾蟬聯金鐘獎女歌星獎，主持《我愛週末》風靡一時"], icon: "👒", img: "https://g.udn.com.tw/community/img/PSN_ARTICLE/maytsai0522/f_6140371_1.jpg" },
+            "鄧麗君": { facts: ["亞洲歌姬，首位將華語流行音樂推向全亞洲與日本的歌手", "經典名曲《月亮代表我的心》、《甜蜜蜜》傳唱至今", "擁『軍中情人』美譽，溫柔嗓音是時代的共同記憶"], icon: "🌸", img: "https://cdn.ftvnews.com.tw/manasystem/FileData/News/391deb74-45bd-4830-ae31-a72f49e3efd0.jpg" },
+            "鳳飛飛": { facts: ["帽子歌后，以親民形象橫跨歌壇與主持界", "代表作《掌聲響起》是勵志經典", "曾蟬聯金鐘獎女歌星獎"], icon: "👒", img: "https://g.udn.com.tw/community/img/PSN_ARTICLE/maytsai0522/f_6140371_1.jpg" },
             "劉文正": { facts: ["白馬王子，華語樂壇偶像始祖，開創動感潮流的巨星", "代表作《三月裡的小雨》、《諾言》引發全台轟動", "蟬連三屆金鐘獎男歌星獎，後淡出螢光幕成為永恆傳奇"], icon: "🧣", img: "https://cdn2.ettoday.net/images/6856/e6856008.jpg" },
             "高凌風": { facts: ["青蛙王子，舞台表演以前衛造型與動感舞步著稱", "代表作《燃燒吧！火鳥》、《大眼睛》是秀場必備曲", "獨特的鼻音唱腔與強烈個人魅力在80年代紅極一時"], icon: "🔥", img: "https://pgw.udn.com.tw/gw/photo.php?u=https://uc.udn.com.tw/photo/2025/09/07/105/33084812.png&x=0&y=0&sw=0&sh=0&sl=W&fw=800&exp=3600" },
-            "費玉清": { facts: ["小哥，嗓音清澈優雅，儀態斯文穩重，歌壇長青樹", "代表作《一剪梅》、《晚安曲》是家喻戶曉的記憶", "擅長模仿與幽默笑話，與張菲主持《龍兄虎弟》獲金鐘"], icon: "🎤", img: "https://pgw.udn.com.tw/gw/photo.php?u=/photo/2017/01/16/99/3075318.jpg&x=0&y=0&sw=0&sh=0&exp=3600" },
-            "崔苔菁": { facts: ["一代妖姬，動感女神始祖，主持《翠笛銀箏》大受歡迎", "代表作《但是又何奈》定義了華麗性感舞台風格", "以大膽前衛的服裝與舞蹈表演成為當年的時尚標竿"], icon: "👑", img: "https://cc.tvbs.com.tw/img/program/upload/2021/11/09/20211109102935-2c413c18.jpg" },
+            "費玉清": { facts: ["小哥，歌壇長青樹，嗓音清澈優雅，儀態斯文穩重", "代表作《一剪梅》、《晚安曲》是家喻戶曉的記憶", "擅長模仿與幽默笑話，主持《龍兄虎弟》獲金鐘獎"], icon: "🎤", img: "https://pgw.udn.com.tw/gw/photo.php?u=/photo/2017/01/16/99/3075318.jpg&x=0&y=0&sw=0&sh=0&exp=3600" },
+            "崔苔菁": { facts: ["一代妖姬，動感女神始祖，主持《翠笛銀箏》大受歡迎", "代表作《但是又何奈》定義了華麗性感舞台風格", "當年的時尚標竿"], icon: "👑", img: "https://cc.tvbs.com.tw/img/program/upload/2021/11/09/20211109102935-2c413c18.jpg" },
             "甄妮": { facts: ["鐵肺天后，嗓音渾厚有力，曾獲首屆金鐘獎女歌星獎", "代表作《魯冰花》、《海上花》，影視歌曲指標人物", "與羅文合唱《射鵰英雄傳》主題曲風靡全華人圈"], icon: "💎", img: "https://inews.gtimg.com/om_bt/OqldQwcBIDk71CkPUOKGub0ApJin7LHGwwyBM61NDMzwQAA/1000" },
-            "羅大佑": { facts: ["音樂教父，以深刻歌詞開創華語樂壇批判性創作新頁", "代表作《鹿港小鎮》、《童年》引發深刻文化反思", "黑色造型與獨特的搖滾創作風格，深深影響後輩歌手"], icon: "🎸", img: "https://www.cna.com.tw/project/20210816-lotayu/img/lo3.jpg" },
-            "李宗盛": { facts: ["百萬製作人，擅長細膩描寫女性情感與都市生活感悟", "代表作《凡人歌》、《山丘》，製作過無數經典專輯", "挖掘並成就了陳淑樺、林憶蓮、周華健等無數歌壇天后"], icon: "🎹", img: "https://www.mpweekly.com/entertainment/wp-content/uploads/2024/03/58-40thfeature-032-20240304042457.jpg?v=1709526298" },
-            "周華健": { facts: ["國民歌王，以陽光健康、溫暖療癒的嗓音深受喜愛", "代表作《花心》、《朋友》是團聚與畢業必唱神曲", "90年代專輯銷量極高，曾有華語樂壇『天王殺手』之稱"], icon: "☀️", img: "https://image.hkhl.hk/f/1024p0/0x0/100/none/f911ddcd4532af214a0b5540e95e52d0/2024-10/____1_.jpg" },
-            "張學友": { facts: ["歌神，唱功精湛，專輯《吻別》創下華語銷量傳奇", "代表作《真愛》、《吻別》，四大天王中的實力擔當", "曾創下全球唱片銷量僅次於麥可傑克森的驚人紀錄"], icon: "🎧", img: "https://attach.setn.com/newsimages/2023/07/22/4250577-PH.jpg" },
-            "劉德華": { facts: ["華仔，四大天王之一，以勤奮敬業與完美形象著稱", "代表作《忘情水》、《冰雨》，影視歌三棲全能巨星", "橫跨數十年的高人氣，是華人演藝圈的不朽楷模"], icon: "🌟", img: "https://attach.mobile01.com/attach/201901/mobile01-45bcb844fef3a02f13a9fd0c18c05482.jpg" },
-            "郭富城": { facts: ["舞台天王，以招牌舞姿與健美形象風靡亞洲", "代表作《對你愛不完》，開創偶像結合高難度舞蹈風潮", "從偶像成功轉型實力派，蟬聯兩屆金馬獎最佳男主角"], icon: "🕺", img: "https://attach.setn.com/newsimages/2019/04/05/1862047-XXL.jpg" },
-            "黎明": { facts: ["情歌天王，溫文儒雅氣質與獨特嗓音擄獲無數歌迷", "代表作《今夜你會不會來》，四大天王中具貴族氣息者", "積極投身公益與多元藝術，曾獲金馬獎最佳男主角"], icon: "🎬", img: "https://i10.hoopchina.com.cn/hupuapp/bbs/167/38630167/thread_38630167_20200425155445_s_39259_o_w_574_h_500_86004.jpg?x-oss-process=image/resize,w_600/format,jpg/quality,Q_60" },
-            "王菲": { facts: ["樂壇天后，嗓音空靈獨特，引領了90年代的潮流文化", "代表作《我願意》、《紅豆》，音樂充滿靈性與美感", "特立獨行的個性與時尚感，至今仍是樂壇傳奇"], icon: "☁️", img: "https://static.cts.com.tw/news/photo/cts/201706/20170609-357483.jpg" },
-            "梅艷芳": { facts: ["百變天后，舞台造型極盡華麗，受封『香港的女兒』", "代表作《女人花》，演技驚人，曾獲多項影后殊榮", "在演藝圈極具威望，一生致力提攜後輩與慈善事業"], icon: "🌹", img: "https://resize-image.vocus.cc/resize?norotation=true&quality=80&url=https%3A%2F%2Fimages.vocus.cc%2F5986777f-c790-408f-9571-e7085b10b5e4.jpg&width=576&sign=92LD0t4Ax2dmFy2UwLsAvGG2MnvoEfxOQoIT4nmwkZs" },
-            "張國榮": { facts: ["哥哥，藝術氣息濃厚的影視巨星，演技與唱功俱佳", "代表作《追》，電影《霸王別姬》是世界影史經典", "優雅迷人的氣質與對表演的真摯，是永恆的傳奇"], icon: "📽️", img: "https://media.vogue.com.tw/photos/627c90d7ca862aa43bb3b330/2:3/w_2560%2Cc_limit/1126744768" },
-            "林青霞": { facts: ["影壇女神，從瓊瑤劇純情少女演到東方不敗英氣角色", "代表作《窗外》、《笑傲江湖》，美貌跨越時空限制", "橫跨兩岸三地影壇盛世，被譽為『華人第一美女』"], icon: "🎞️", img: "https://media.vogue.com.tw/photos/5fbcf0c04ae5fd444836bc99/master/w_1600%2Cc_limit/698d0ac9ly1gkt3xnzb30j20j20xjgqs.jpg" },
-            "秦漢": { facts: ["瓊瑤劇第一男主角，與二秦二林合力開創文藝片盛世", "代表作《幾度夕陽紅》，溫文爾雅的深情形象深植人心", "是長輩心中永遠的斯文男神，螢幕魅力經久不衰"], icon: "📖", img: "https://uc.udn.com.tw/photo/2025/04/10/32/31826605.jpg" },
-            "豬哥亮": { facts: ["秀場天王，招牌馬桶蓋髮型與逗趣閩南語口條風靡全台", "主持《豬哥亮歌廳秀》是台灣特有的錄影帶文化標誌", "以幽默草根的表演風格，深刻影響台灣綜藝史"], icon: "📺", img: "https://s.yimg.com/ny/api/res/1.2/JyEVfHbuw19ufoH6ReW8.w--/YXBwaWQ9aGlnaGxhbmRlcjt3PTY0MDtoPTQyNQ--/https://media.zenfs.com/ko/setn.com.tw/eac64b878661ebf531d93f28053d02a3" },
-            "余天": { facts: ["歌壇大哥大，嗓音雄渾大氣，以《榕樹下》紅遍大街小巷", "成名極早，是70年代極具代表性的歌壇領導人物", "熱心演藝公義與公益，在演藝圈擁有極高的德望"], icon: "🌳", img: "https://assets.juksy.com/files/articles/89170/5ca3360edaa15.png" },
-            "江蕙": { facts: ["二姐，台語歌壇不朽天后，蟬聯四屆金曲獎最佳女歌手", "代表作《酒後的心聲》、《家後》唱出無數台灣人情感", "提昇了台語歌的藝術高度，是台灣國寶級的藝人"], icon: "🏺", img: "https://cdn2.ettoday.net/images/1197/d1197494.jpg" },
-            "黃乙玲": { facts: ["台語歌后，唱腔悲涼感人，演繹傳統台語曲風辨識度極高", "代表作《愛到才知痛》，榮獲多座金曲獎女歌手獎", "嗓音中蘊含深沉情感，被譽為台語歌壇的苦情天后"], icon: "🎻", img: "https://img.yec.tw/cl/api/res/1.2/216q2TdZp7lQRVwFZW0lVw--/YXBwaWQ9eXR3YXVjdGlvbnNlcnZpY2U7aD03MDA7cT04NTtyb3RhdGU9YXV0bzt3PTY5Mw--/https://img.yec.tw/ob/image/d045294b-8cb3-4c8b-9f3e-e2d29b8a58ec.jpg" },
-            "伍佰": { facts: ["搖滾天王，與China Blue樂團開創了台式搖滾的新巔峰", "代表作《浪人情歌》、《挪威的森林》，現場極具爆發力", "不僅是創作鬼才，更帶動了獨立樂團進軍主流市場的風潮"], icon: "⚡", img: "https://doqvf81n9htmm.cloudfront.net/data/nellhung_175/images/2023/09/0924/5.jpg" },
-            "張清芳": { facts: ["東方不敗歌后，嗓音清亮高亢，80-90年代暢銷紀錄保持人", "代表作《激情過後》、《出嫁》，專輯張張熱賣", "紮實的唱功讓她橫跨民歌與流行音樂兩大領域"], icon: "🎶", img: "https://pgw.udn.com.tw/gw/photo.php?u=https://uc.udn.com.tw/photo/2022/02/24/0/16118165.jpg&x=0&y=0&sw=0&sh=0&exp=3600" },
-            "蘇芮": { facts: ["靈魂歌后，以獨特的黑色旋風唱腔撼動華語歌壇", "代表作《酒干倘賣無》，將靈魂樂元素完美融入國語歌", "不僅是實力派歌后，更是改變華語樂壇唱腔風格的先行者"], icon: "🖤", img: "https://s.yimg.com/os/zh-tw/chinatimes.com.tw/c68bb2045ec0f48fd50ed951ca53e4fe" },
-            "蔡琴": { facts: ["絲絨歌后，嗓音低沉醇厚，溫暖優雅的形象深植人心", "代表作《恰似你的溫柔》，歌聲跨越時空撫慰無數心靈", "經典作品眾多，是音響發燒友測試音質的首選歌手"], icon: "🍷", img: "https://p0.itc.cn/images01/20230321/aa43f8ca23d846a4877793fcb2a46ce3.jpeg" },
-            "潘越雲": { facts: ["文藝歌后，唱腔迷幻細膩，為滾石唱片開國元老巨星", "代表作《天天天藍》，將文學氣質完美注入流行音樂中", "是80年代最具藝術高度的歌后之一，風格無可取代"], icon: "🥀", img: "https://cc.tvbs.com.tw/img/program/upload/2021/07/28/20210728235910-c34e8526.jpg" },
-            "趙傳": { facts: ["搖滾鐵漢，高音激昂真摯，代表了平凡大眾的奮鬥心聲", "代表作《我很醜可是我很溫柔》，以實力征服華語歌壇", "唱腔充滿感染力與靈魂，是跨時代的男歌手指標"], icon: "🕊️", img: "https://img.ltn.com.tw/Upload/ent/page/800/2018/01/15/2311966_3.jpg" },
-            "任賢齊": { facts: ["國民好男人，親切健康的形象讓他在90年代末紅遍大江南北", "代表作《心太軟》、《對面女孩看過來》，傳唱度驚人", "橫跨影視歌領域，以誠懇踏實的特質深受跨年齡層喜愛"], icon: "🚲", img: "https://i.kfs.io/album/global/132465089,0v1/fit/500x500.jpg" },
-            "林憶蓮": { facts: ["都會天后，嗓音細膩優雅，將現代女性情感詮釋得入木三分", "代表作《至少還有你》，風格橫跨流行、搖滾與爵士", "持續追求音樂上的創新與突破，是歌壇極具藝術家性格的天后"], icon: "🌆", img: "https://cdn.collection.news/cdn-cgi/image/fit=scale-down,width=640,metadata=none,onerror=redirect,f=auto/appledaily/DAXN2NX5SCHYRIYSJWWVTMQ3KE.jpg" },
-            "葉蒨文": { facts: ["瀟灑天后，形象大氣開朗，嗓音極具穿透力與舞台爆發力", "代表作《瀟灑走一回》，在港台兩地歌壇皆有極高成就", "實力派歌藝深獲肯定，曾獲選最受歡迎女歌星獎"], icon: "🌬️", img: "https://s.yimg.com/ny/api/res/1.2/95YKe62y84D4pml.QduMSw--/YXBwaWQ9aGlnaGxhbmRlcjt3PTY0MDtoPTM2MA--/https://media.zenfs.com/ko/setn.com.tw/9b600571e59a65cd487f4f1eeb869f1d" },
-            "張宇": { facts: ["苦情歌王，嗓音獨特滄桑，與妻子十一郎是樂壇黃金拍檔", "代表作《用心良苦》，以獨特的男聲魅力橫掃大眾市場", "創作才華洋溢，不僅唱紅個人金曲，也為無數歌手寫下經典"], icon: "🌙", img: "https://p3-pc-sign.douyinpic.com/tos-cn-i-0813/oIa5AtnAAIKAeB9e3EbE7fb45D8s1aBdADBmUE~tplv-dy-aweme-images:q75.webp?biz_tag=aweme_images&from=327834062&lk3s=138a59ce&s=PackSourceEnum_SEARCH&sc=image&se=false&x-expires=1771160400&x-signature=CKwaosQtD8gE7CsM6Btgk3PT4oA%3D" },
-            "小虎隊": { facts: ["青春偶像始祖，成員：吳奇隆、蘇有朋、陳志朋", "代表作《青蘋果樂園》，帶動了華語樂壇第一波追星狂熱", "是華人演藝圈首個具備跨國影響力的青少年偶像團體"], icon: "🐯", img: "https://lineimg.omusic.com.tw/img/album/1284561.jpg?v=20200328110655" },
-            "郭子乾": { facts: ["模仿天王，精準捕捉名人神韻，幽默有趣深得長輩緣", "代表作《全民大悶鍋》系列，展現卓越的角色扮演功力", "演技卓越且敬業，是全能型的表演藝術家"], icon: "🎭", img: "https://img.ltn.com.tw/Upload/ent/page/800/2023/10/29/18.jpg" }
+            "羅大佑": { facts: ["音樂教父，以深刻歌詞開創華語樂壇批判性創作新頁", "代表作《鹿港小鎮》、《童年》引發深刻文化反思", "黑色造型與獨特的搖滾創作風格"], icon: "🎸", img: "https://www.cna.com.tw/project/20210816-lotayu/img/lo3.jpg" },
+            "李宗盛": { facts: ["百萬製作人，擅長細膩描寫都會情感", "代表作《凡人歌》、《山丘》，製作過無數經典專輯", "挖掘並成就了陳淑樺、林憶蓮、周華健等無數歌壇天后"], icon: "🎹", img: "https://www.mpweekly.com/entertainment/wp-content/uploads/2024/03/58-40thfeature-032-20240304042457.jpg?v=1709526298" },
+            "周華健": { facts: ["國民歌王，以陽光健康、溫暖療癒的嗓音深受喜愛", "代表作《花心》、《朋友》是團聚與畢業必唱神曲", "曾有華語樂壇『天王殺手』之稱"], icon: "☀️", img: "https://image.hkhl.hk/f/1024p0/0x0/100/none/f911ddcd4532af214a0b5540e95e52d0/2024-10/____1_.jpg" },
+            "張學友": { facts: ["歌神，唱功精湛，專輯《吻別》創下華語銷量傳奇", "代表作《真愛》、《吻別》，四大天王實力擔當", "曾創下全球唱片銷量僅次於麥可傑克森的紀錄"], icon: "🎧", img: "https://attach.setn.com/newsimages/2023/07/22/4250577-PH.jpg" },
+            "劉德華": { facts: ["華仔，四大天王之一，以勤奮敬業與完美形象著稱", "代表作《忘情水》、《練習》，影視歌三棲全能巨星", "橫跨數十年的高人氣榜樣"], icon: "🌟", img: "https://attach.mobile01.com/attach/201901/mobile01-45bcb844fef3a02f13a9fd0c18c05482.jpg" },
+            "郭富城": { facts: ["舞王，動感舞姿風靡全亞洲", "代表作《對你愛不完》，開創偶像熱舞風潮", "蟬聯兩屆金馬獎最佳男主角"], icon: "🕺", img: "https://attach.setn.com/newsimages/2019/04/05/1862047-XXL.jpg" },
+            "黎明": { facts: ["情歌天王，溫文儒雅氣質與獨特嗓音擄獲歌迷", "代表作《今夜你會不會來》，具貴族氣息的慈善天王", "曾獲金馬獎最佳男主角"], icon: "🎬", img: "https://i10.hoopchina.com.cn/hupuapp/bbs/167/38630167/thread_38630167_20200425155445_s_39259_o_w_574_h_500_86004.jpg?x-oss-process=image/resize,w_600/format,jpg/quality,Q_60" },
+            "王菲": { facts: ["樂壇天后，嗓音空靈獨特，引領了90年代的潮流文化", "代表作《我願意》、《紅豆》，音樂充滿靈性與美感", "至今仍是樂壇傳奇"], icon: "☁️", img: "https://static.cts.com.tw/news/photo/cts/201706/20170609-357483.jpg" },
+            "梅艷芳": { facts: ["百變天后，舞台造型極盡華麗，受封『香港的女兒』", "代表作《女人花》，演技驚人獲多項影后殊榮", "演藝圈德高望重的大姐大"], icon: "🌹", img: "https://resize-image.vocus.cc/resize?norotation=true&quality=80&url=https%3A%2F%2Fimages.vocus.cc%2F5986777f-c790-408f-9571-e7085b10b5e4.jpg&width=576&sign=92LD0t4Ax2dmFy2UwLsAvGG2MnvoEfxOQoIT4nmwkZs" },
+            "張國榮": { facts: ["哥哥，藝術氣息濃厚的影視巨星，演技與唱功俱佳", "代表作《追》，電影《霸王別姬》是世界影史經典", "優雅迷人的傳奇之星"], icon: "📽️", img: "https://media.vogue.com.tw/photos/627c90d7ca862aa43bb3b330/2:3/w_2560%2Cc_limit/1126744768" },
+            "林青霞": { facts: ["影壇女神，從少女演到東方不敗英氣角色", "代表作《窗外》、《笑傲江湖》，美貌跨越時空", "被譽為『華人第一美女』"], icon: "🎞️", img: "https://media.vogue.com.tw/photos/5fbcf0c04ae5fd444836bc99/master/w_1600%2Cc_limit/698d0ac9ly1gkt3xnzb30j20j20xjgqs.jpg" },
+            "秦漢": { facts: ["瓊瑤劇第一男主角，溫文爾雅的深情形象深植人心", "代表作《幾度夕陽紅》，開創文藝片盛世", "長輩心中永遠的斯文男神"], icon: "📖", img: "https://uc.udn.com.tw/photo/2025/04/10/32/31826605.jpg" },
+            "豬哥亮": { facts: ["秀場天王，招牌馬桶蓋髮型與幽默口條風靡全台", "主持《豬哥亮歌廳秀》是台灣特有的錄影帶文化標誌", "幽默草根的表演始祖"], icon: "📺", img: "https://s.yimg.com/ny/api/res/1.2/JyEVfHbuw19ufoH6ReW8.w--/YXBwaWQ9aGlnaGxhbmRlcjt3PTY0MDtoPTQyNQ--/https://media.zenfs.com/ko/setn.com.tw/eac64b878661ebf531d93f28053d02a3" },
+            "余天": { facts: ["歌壇大哥大，嗓音雄渾大氣，以《榕樹下》紅遍大街小巷", "成名極早，是70年代歌壇領導人物", "熱心演藝公義與提攜後輩"], icon: "🌳", img: "https://assets.juksy.com/files/articles/89170/5ca3360edaa15.png" },
+            "江蕙": { facts: ["二姐，台語歌壇不朽天后，蟬聯四屆金曲獎最佳女歌手", "代表作《酒後的心聲》、《家後》唱出無數台人情感", "台灣國寶級藝人"], icon: "🏺", img: "https://cdn2.ettoday.net/images/1197/d1197494.jpg" },
+            "黃乙玲": { facts: ["台語歌后，唱腔悲涼感人辨識度極高", "代表作《愛到才知痛》，榮獲多座金曲獎", "台語歌壇的苦情天后"], icon: "🎻", img: "https://img.yec.tw/cl/api/res/1.2/216q2TdZp7lQRVwFZW0lVw--/YXBwaWQ9eXR3YXVjdGlvbnNlcnZpY2U7aD03MDA7cT04NTtyb3RhdGU9YXV0bzt3PTY5Mw--/https://img.yec.tw/ob/image/d045294b-8cb3-4c8b-9f3e-e2d29b8a58ec.jpg" },
+            "伍佰": { facts: ["搖滾天王，與China Blue開創了台式搖滾新巔峰", "代表作《浪人情歌》、《挪威的森林》，現場爆發力驚人", "創作鬼才領軍人物"], icon: "⚡", img: "https://doqvf81n9htmm.cloudfront.net/data/nellhung_175/images/2023/09/0924/5.jpg" },
+            "張清芳": { facts: ["東方不敗歌后，嗓音清亮高亢，80-90年代暢銷紀錄保持人", "代表作《激情過後》，橫跨民歌與流行領域", "唱功紮實且長青"], icon: "🎶", img: "https://pgw.udn.com.tw/gw/photo.php?u=https://uc.udn.com.tw/photo/2022/02/24/0/16118165.jpg&x=0&y=0&sw=0&sh=0&exp=3600" },
+            "蘇芮": { facts: ["靈魂歌后，獨特黑色旋風唱腔撼動華語歌壇", "代表作《酒干倘賣無》，融入西洋靈魂樂元素", "改變華語樂壇唱腔風格的先行者"], icon: "🖤", img: "https://s.yimg.com/os/zh-tw/chinatimes.com.tw/c68bb2045ec0f48fd50ed951ca53e4fe" },
+            "蔡琴": { facts: ["絲絨歌后，嗓音低沉醇厚如陳年美酒", "代表作《恰似你的溫柔》，溫暖優雅形象深植人心", "音響發燒友測試音質的首選"], icon: "🍷", img: "https://p0.itc.cn/images01/20230321/aa43f8ca23d846a4877793fcb2a46ce3.jpeg" },
+            "潘越雲": { facts: ["文藝歌后，唱腔迷幻細膩，滾石唱片元老巨星", "代表作《天天天藍》，注入流行音樂文學氣質", "最具藝術高度的歌后之一"], icon: "🥀", img: "https://cc.tvbs.com.tw/img/program/upload/2021/07/28/20210728235910-c34e8526.jpg" },
+            "趙傳": { facts: ["搖滾鐵漢，高音激昂真摯，代表平凡大眾奮鬥心聲", "代表作《我很醜可是我很溫柔》，以實力征服樂壇", "最具靈魂的男歌手指標"], icon: "🕊️", img: "https://img.ltn.com.tw/Upload/ent/page/800/2018/01/15/2311966_3.jpg" },
+            "任賢齊": { facts: ["國民好男人，形象親切健康，90年代末紅遍大江南北", "代表作《心太軟》、《對面女孩看過來》，傳唱度驚人", "影視歌三棲天王"], icon: "🚲", img: "https://i.kfs.io/album/global/132465089,0v1/fit/500x500.jpg" },
+            "林憶蓮": { facts: ["都會天后，嗓音細膩優雅，將現代女性情感詮釋得入木三分", "代表作《至少還有你》，風格跨足爵士與流行", "極具藝術家性格的天后"], icon: "🌆", img: "https://cdn.collection.news/cdn-cgi/image/fit=scale-down,width=640,metadata=none,onerror=redirect,f=auto/appledaily/DAXN2NX5SCHYRIYSJWWVTMQ3KE.jpg" },
+            "葉蒨文": { facts: ["瀟灑天后，形象大氣開朗，嗓音具穿透力與舞台張力", "代表作《瀟灑走一回》，橫跨台港盛世的巨星", "最受歡迎女歌星"], icon: "🌬️", img: "https://s.yimg.com/ny/api/res/1.2/95YKe62y84D4pml.QduMSw--/YXBwaWQ9aGlnaGxhbmRlcjt3PTY0MDtoPTM2MA--/https://media.zenfs.com/ko/setn.com.tw/9b600571e59a65cd487f4f1eeb869f1d" },
+            "張宇": { facts: ["苦情歌王，嗓音獨特滄桑辨識度極高", "與妻子十一郎是樂壇黃金搭檔", "創作才華洋溢的金曲作家"], icon: "🌙", img: "https://p3-pc-sign.douyinpic.com/tos-cn-i-0813/oIa5AtnAAIKAeB9e3EbE7fb45D8s1aBdADBmUE~tplv-dy-aweme-images:q75.webp?biz_tag=aweme_images&from=327834062&lk3s=138a59ce&s=PackSourceEnum_SEARCH&sc=image&se=false&x-expires=1771160400&x-signature=CKwaosQtD8gE7CsM6Btgk3PT4oA%3D" },
+            "小虎隊": { facts: ["青春偶像始祖，吳奇隆、蘇有朋、陳志朋", "代表作《青蘋果樂園》，引發全亞洲追星狂熱", "具跨國影響力的少年英雄"], icon: "🐯", img: "https://lineimg.omusic.com.tw/img/album/1284561.jpg?v=20200328110655" },
+            "郭子乾": { facts: ["模仿天王，精準捕捉名人神韻，幽默有趣深得長輩緣", "《全民大悶鍋》核心人物，展現卓越扮演功力", "全能型表演藝術家"], icon: "🎭", img: "https://img.ltn.com.tw/Upload/ent/page/800/2023/10/29/18.jpg" }
         };
 
         let artists = Object.keys(artistDatabase);
@@ -275,81 +281,58 @@
         let audioCtx = null;
         let isSoundEnabled = true;
 
-        // 音效系統
-        function getAudioCtx() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); return audioCtx; }
+        function getAudioCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
         function playSound(type) {
             if (!isSoundEnabled) return;
-            const ctx = getAudioCtx();
-            if (type === 'tick') {
+            try {
+                const ctx = getAudioCtx();
                 const o = ctx.createOscillator(); const g = ctx.createGain();
-                o.type = 'square'; o.frequency.setValueAtTime(150, ctx.currentTime);
-                g.gain.setValueAtTime(0.05, ctx.currentTime); o.connect(g); g.connect(ctx.destination);
-                o.start(); o.stop(ctx.currentTime + 0.05);
-            } else if (type === 'win') {
-                [523, 659, 783, 1046].forEach((f, i) => {
-                    const o = ctx.createOscillator(); const g = ctx.createGain();
-                    o.type = 'triangle'; o.frequency.setValueAtTime(f, ctx.currentTime + i * 0.1);
-                    g.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.1); o.connect(g); g.connect(ctx.destination);
-                    o.start(ctx.currentTime + i * 0.1); o.stop(ctx.currentTime + i * 0.1 + 0.3);
-                });
-            }
+                if (type === 'tick') {
+                    o.type = 'sine'; o.frequency.setValueAtTime(440, ctx.currentTime);
+                    g.gain.setValueAtTime(0.05, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+                    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.1);
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99].forEach((f, i) => {
+                        const o2 = ctx.createOscillator(); const g2 = ctx.createGain();
+                        o2.type = 'triangle'; o2.frequency.setValueAtTime(f, ctx.currentTime + i * 0.1);
+                        g2.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.1); g2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.1 + 0.3);
+                        o2.connect(g2); g2.connect(ctx.destination); o2.start(ctx.currentTime + i * 0.1); o2.stop(ctx.currentTime + i * 0.1 + 0.3);
+                    });
+                }
+            } catch(e) {}
         }
+
         function toggleSound() { isSoundEnabled = !isSoundEnabled; document.getElementById('soundIcon').innerText = isSoundEnabled ? '🔊' : '🔇'; }
 
-        // 藝人名單操作
         function renderArtistList() {
             const container = document.getElementById('artistList');
             document.getElementById('count').innerText = artists.length;
-            container.innerHTML = '';
-            [...artists].sort().forEach(name => {
-                const tag = document.createElement('div');
-                tag.className = 'artist-tag-pill';
-                tag.innerHTML = `<span class="font-bold text-slate-700">${name}</span><button onclick="removeArtist('${name}')" class="ml-2 text-red-400 font-bold">&times;</button>`;
-                container.appendChild(tag);
-            });
+            container.innerHTML = [...artists].sort().map(name => `
+                <div class="artist-tag-pill font-bold text-slate-700">
+                    <span>${name}</span>
+                    <button onclick="removeArtist('${name}')" class="ml-3 bg-red-50 text-red-600 w-10 h-10 rounded-full flex items-center justify-center hover:bg-red-100 transition shadow-sm">&times;</button>
+                </div>
+            `).join('');
         }
         function addArtist() {
-            const input = document.getElementById('newArtist');
-            const name = input.value.trim();
-            if (name && !artists.includes(name)) { artists.push(name); input.value = ''; renderArtistList(); }
+            const name = document.getElementById('newArtist').value.trim();
+            if (name && !artists.includes(name)) { artists.push(name); document.getElementById('newArtist').value = ''; renderArtistList(); }
         }
         function removeArtist(name) { artists = artists.filter(a => a !== name); renderArtistList(); }
 
-        // 生成賓果卡
-        function generateCards() {
-            if (artists.length < 16) { alert("名單不足 16 位！"); return; }
-            const count = parseInt(document.getElementById('cardCount').value);
-            const area = document.getElementById('printArea'); area.innerHTML = '';
-            for (let i = 0; i < count; i++) {
-                const card = document.createElement('div');
-                card.className = 'bingo-card';
-                card.innerHTML = `
-                    <div class="text-center mb-10">
-                        <h1 class="text-7xl font-black mb-4 tracking-widest text-slate-800">經典藝人賓果</h1>
-                        <div class="h-2 w-48 bg-amber-500 mx-auto mb-4"></div>
-                        <p class="text-3xl text-slate-600 font-bold italic">重溫黃金年代 ‧ 祝您幸運連線</p>
-                    </div>
-                    <div class="bingo-grid">${
-                        [...artists].sort(() => Math.random() - 0.5).slice(0, 16)
-                        .map(name => `<div class="bingo-cell" onclick="this.classList.toggle('marked')">${name}</div>`).join('')
-                    }</div>
-                    <div class="mt-12 flex justify-between items-center border-t-4 border-slate-200 pt-8">
-                        <div class="text-xl font-bold text-slate-400 italic">BINGO CARD #${(i+1).toString().padStart(3,'0')}</div>
-                        <div class="text-4xl font-black">姓名：_________________</div>
-                    </div>
-                `;
-                area.appendChild(card);
-            }
-            window.scrollTo({ top: area.offsetTop - 20, behavior: 'smooth' });
-        }
-
-        // 抽籤邏輯
         function startDraw() {
             const remaining = artists.filter(a => !drawnArtists.includes(a));
-            if (remaining.length === 0) { alert("已全數抽出！"); return; }
-            const display = document.getElementById('drawDisplay');
+            if (remaining.length === 0) return alert("全部都抽完了！");
             const btn = document.getElementById('drawBtn');
-            btn.disabled = true; display.classList.add('animate-roll');
+            const display = document.getElementById('drawDisplay');
+            btn.disabled = true;
+            display.classList.add('animate-roll');
+            getAudioCtx();
             let counter = 0;
             const interval = setInterval(() => {
                 display.innerText = remaining[Math.floor(Math.random() * remaining.length)];
@@ -357,8 +340,11 @@
                 if (++counter > 15) {
                     clearInterval(interval);
                     const winner = remaining[Math.floor(Math.random() * remaining.length)];
-                    display.innerText = winner; display.classList.remove('animate-roll');
-                    drawnArtists.push(winner); updateHistory(); btn.disabled = false;
+                    display.innerText = winner;
+                    display.classList.remove('animate-roll');
+                    drawnArtists.push(winner);
+                    updateHistory();
+                    btn.disabled = false;
                     setTimeout(() => showArtistDetail(winner), 200);
                 }
             }, 100);
@@ -369,17 +355,14 @@
             document.getElementById('modalTitle').innerText = name;
             const data = artistDatabase[name] || { facts: ["深受大眾喜愛的巨星。"], icon: "🌟" };
             document.getElementById('modalIcon').innerText = data.icon;
-            document.getElementById('modalFacts').innerHTML = data.facts.map(f => `<li class="flex items-start"><span class="text-amber-500 mr-3">✦</span>${f}</li>`).join('');
-            
+            document.getElementById('modalFacts').innerHTML = data.facts.map(f => `<li class="flex items-start text-left"><span class="text-slate-400 mr-3">✦</span>${f}</li>`).join('');
             const img = document.getElementById('modalImg');
-            const viewBtn = document.getElementById('viewPhotoBtn');
             if (data.img) {
                 img.src = data.img;
                 document.getElementById('imgLoader').style.display = 'flex';
                 img.onload = () => document.getElementById('imgLoader').style.display = 'none';
-                viewBtn.classList.remove('hidden');
-            } else { viewBtn.classList.add('hidden'); }
-
+                document.getElementById('viewPhotoBtn').classList.remove('hidden');
+            } else { document.getElementById('viewPhotoBtn').classList.add('hidden'); }
             document.getElementById('modalContentFacts').classList.remove('hidden');
             document.getElementById('modalContentPhoto').classList.add('hidden');
             document.getElementById('backToFactsBtn').classList.add('hidden');
@@ -394,52 +377,88 @@
         }
 
         function closeModal() { document.getElementById('artistModal').classList.add('hidden'); }
-        function resetDraw() { if (confirm("確定重置？")) { drawnArtists = []; document.getElementById('drawDisplay').innerText = "準備開始"; updateHistory(); } }
+        function resetDraw() { if(confirm("確定要重置抽籤紀錄嗎？")) { drawnArtists = []; document.getElementById('drawDisplay').innerText = "準備開始"; updateHistory(); } }
         function updateHistory() {
-            const hist = document.getElementById('historyList');
-            hist.innerHTML = [...drawnArtists].reverse().map(n => `<span class="bg-slate-200 px-2 py-1 rounded">${n}</span>`).join('');
+            document.getElementById('historyList').innerHTML = [...drawnArtists].reverse().map(n => `<span class="bg-slate-100 px-3 py-1 rounded-full font-bold text-slate-400 border border-slate-200">${n}</span>`).join('');
         }
 
-        // 核心功能：手機下載 PDF (使用 html2canvas 逐頁截圖)
+        function generateCards() {
+            if (artists.length < 16) return alert("名單不足 16 位，無法生成賓果卡！");
+            const count = parseInt(document.getElementById('cardCount').value);
+            const area = document.getElementById('printArea');
+            area.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const card = document.createElement('div');
+                card.className = 'bingo-card';
+                const pool = [...artists].sort(() => Math.random() - 0.5).slice(0, 16);
+                card.innerHTML = `
+                    <div class="text-center mb-6">
+                        <h1 class="text-4xl md:text-6xl font-black mb-2 tracking-tighter text-slate-800">經典藝人賓果</h1>
+                        <p class="text-xl md:text-2xl text-slate-500 font-bold italic mb-1">重溫黃金年代 ‧ 祝您幸運連線</p>
+                        <p class="text-sm md:text-base text-slate-400 font-bold leading-relaxed">
+                            簡單賓果規則：抽數個籤後，連線最多條者即可獲勝
+                        </p>
+                    </div>
+                    <div class="bingo-grid">${pool.map(n => `<div class="bingo-cell" onclick="this.classList.toggle('marked')">${n}</div>`).join('')}</div>
+                    <div class="mt-8 flex justify-between items-end border-t-4 border-slate-100 pt-6">
+                        <div>
+                            <div class="text-lg font-black text-slate-300 italic uppercase mb-1">CARD #${(i+1).toString().padStart(3,'0')}</div>
+                            <div class="text-sm font-bold text-slate-300">活動設計者：鍾孟修 職能治療師</div>
+                        </div>
+                        <div class="text-2xl md:text-3xl font-black text-slate-800">姓名：_________________</div>
+                    </div>
+                `;
+                area.appendChild(card);
+            }
+            window.scrollTo({ top: area.offsetTop - 20, behavior: 'smooth' });
+        }
+
         async function downloadPDF() {
-            const cards = document.querySelectorAll('.bingo-card');
-            if (cards.length === 0) { alert("請先點擊『生成預覽』產出賓果卡！"); return; }
+            const originalCards = document.querySelectorAll('.bingo-card');
+            if (originalCards.length === 0) return alert("請先生成預覽！");
 
             const overlay = document.getElementById('loadingOverlay');
             const progressText = document.getElementById('progressText');
+            const cloneContainer = document.getElementById('download-clone-box');
+            
             overlay.classList.remove('hidden');
+            cloneContainer.innerHTML = '';
 
             const { jsPDF } = window.jspdf;
             const pdf = new jsPDF('p', 'mm', 'a4');
-            const pdfWidth = pdf.internal.pageSize.getWidth();
-            const pdfHeight = pdf.internal.pageSize.getHeight();
+            const pdfWidth = 210;
+            const pdfHeight = 297;
 
             try {
-                for (let i = 0; i < cards.length; i++) {
-                    progressText.innerText = `進度：${Math.round(((i) / cards.length) * 100)}% (處理第 ${i+1} 頁)`;
+                for (let i = 0; i < originalCards.length; i++) {
+                    progressText.innerText = `正在製作第 ${i+1} 頁 (處理中...)`;
                     
-                    // 將 DOM 轉換為畫布
-                    const canvas = await html2canvas(cards[i], {
-                        scale: 2, // 提高解析度確保列印清晰
+                    const clone = originalCards[i].cloneNode(true);
+                    clone.classList.add('download-standard'); 
+                    cloneContainer.appendChild(clone);
+
+                    const canvas = await html2canvas(clone, {
+                        scale: 2.5,
                         useCORS: true,
-                        allowTaint: true,
-                        logging: false,
-                        windowWidth: 210 * 3.78, // 模擬標準寬度
-                        windowHeight: 297 * 3.78
+                        backgroundColor: "#ffffff",
+                        width: 794,
+                        height: 1123,
+                        logging: false
                     });
 
-                    const imgData = canvas.toDataURL('image/jpeg', 0.95);
-                    
+                    const imgData = canvas.toDataURL('image/jpeg', 0.9);
                     if (i > 0) pdf.addPage();
                     pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+                    
+                    cloneContainer.innerHTML = '';
                 }
-
-                pdf.save(`老藝人賓果卡_共${cards.length}張.pdf`);
+                pdf.save(`經典藝人賓果_${originalCards.length}張.pdf`);
             } catch (error) {
                 console.error(error);
-                alert("PDF 製作失敗，請重試或改用電腦列印功能。");
+                alert("PDF 下載失敗，請檢查網路連線。");
             } finally {
                 overlay.classList.add('hidden');
+                cloneContainer.innerHTML = '';
             }
         }
 
